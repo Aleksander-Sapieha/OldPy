@@ -542,11 +542,11 @@ Xthe type of a type object is its own type.
 X\end{description}
 EOF
 fi
-if test -s 'src/Makefile'
-then echo '*** I will not over-write existing file src/Makefile'
+if test -s 'src/makefile'
+then echo '*** I will not over-write existing file src/makefile'
 else
 echo 'x - src/Makefile'
-sed 's/^X//' > 'src/Makefile' << 'EOF'
+sed 's/^X//' > 'src/makefile' << 'EOF'
 X# /***********************************************************
 X# Copyright 1991 by Stichting Mathematisch Centrum, Amsterdam, The
 X# Netherlands.
@@ -921,7 +921,7 @@ X
 X# Main Targets
 X# ============
 X
-Xpython:		libpython.a $(OBJECTS) $(LIBDEPS) Makefile
+Xpython:		libpython.a $(OBJECTS) $(LIBDEPS) makefile
 X		$(CC) $(CFLAGS) $(OBJECTS) $(LIBS) -o @python
 X		mv @python python
 X

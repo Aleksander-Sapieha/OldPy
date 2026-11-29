@@ -382,7 +382,7 @@ GENSOURCES=	acceler.c fgetsintr.c grammar1.c \
 # Main Targets
 # ============
 
-python:		libpython.a $(OBJECTS) $(LIBDEPS) Makefile
+python:		libpython.a $(OBJECTS) $(LIBDEPS) makefile
 		$(CC) $(CFLAGS) $(OBJECTS) $(LIBS) -o ogpy
 
 libpython.a:	$(LIBOBJECTS)
@@ -449,7 +449,7 @@ COMPILE=	$(CC) -c $(CFLAGS)
 amoebamodule.o:	amoebamodule.c
 		$(COMPILE) $(AM_INCL) $*.c
 
-config.o:	config.c Makefile
+config.o:	config.c makefile
 		$(COMPILE) $(CONFIGDEFS) $(CONFIGINCLS) $*.c
 
 fgetsintr.o:	fgetsintr.c
