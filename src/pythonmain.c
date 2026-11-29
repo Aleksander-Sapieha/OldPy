@@ -56,8 +56,13 @@ main(argc, argv)
 	
 	initargs(&argc, &argv);
 	
-	if (argc > 1 && strcmp(argv[1], "-") != 0)
+	if (argc > 1 && strcmp(argv[1], "--help") != 0){
 		filename = argv[1];
+	}
+	else if (argc > 1 && strcmp(argv[1], "--help") == 0){
+		printf("Usage:\nogpy [--help] <filename>\n");
+		exit(0);
+	}
 	
 	if (filename != NULL) {
 		if ((fp = fopen(filename, "r")) == NULL) {
