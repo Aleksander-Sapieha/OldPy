@@ -56,11 +56,15 @@ main(argc, argv)
 	
 	initargs(&argc, &argv);
 	
-	if (argc > 1 && strcmp(argv[1], "--help") != 0){
+	if (argc > 1 && strcmp(argv[1], "--help") != 0 && strcmp(argv[1], "--version")){
 		filename = argv[1];
 	}
 	else if (argc > 1 && strcmp(argv[1], "--help") == 0){
-		printf("Usage:\nogpy [--help] <filename>\n");
+		printf("Usage:\nogpy [--help] [--version] <filename>\n");
+		exit(0);
+	}
+	else if (argc > 1 && strcmp(argv[1], "--version") == 0){
+		printf("OldPy v1.0.1\n");
 		exit(0);
 	}
 	
