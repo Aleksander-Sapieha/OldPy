@@ -126,6 +126,7 @@ extern void inittime();
 extern void initmath();
 extern void initregexp();
 extern void initposix();
+
 #ifdef USE_AUDIO
 extern void initaudio();
 #endif
@@ -175,6 +176,5 @@ struct {
 #ifdef USE_STDWIN
 	{"stdwin",	maybeinitstdwin},
 #endif
-
 	{0,		0}		/* Sentinel */
 };

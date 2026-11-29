@@ -1,0 +1,9 @@
+# Wrapper for some functions
+
+import sys
+
+def author():
+    print sys.__author__()
+
+def version():
+    print sys.version()
