@@ -100,8 +100,27 @@ sys_exit(self, args)
 	/* NOTREACHED */
 }
 
+static object *
+sys_version(self, args)
+	object *self;
+	object *args;
+{
+	return newstringobject("v1.0.1");
+}
+
+static object *
+sys___creator__(self, args)
+	object *self;
+	object *args;
+{
+	return newstringobject("OldPy v1.0.1\nOriginal by Guido van Rossum\nExtended by Aleksander Sapieha\nBased on Python 0.9.1");
+}
+
 static struct methodlist sys_methods[] = {
-	{"exit",	sys_exit},
+	{"exit",	    sys_exit},
+	{"version",     sys_version},
+	{"__creator__", sys___creator__},
+	{"__author__",  sys___creator__},
 	{NULL,		NULL}		/* sentinel */
 };
 
