@@ -114,6 +114,13 @@ open_module(name, suffix, namebuf)
 				break;
 		}
 	}
+	// Check default import path
+	if (fp == NULL) {
+		strcpy(namebuf, "/usr/local/lib/ogpy/");
+		strcat(namebuf, name);
+		strcat(namebuf, suffix);
+		fp = fopen(namebuf, "r");
+	}
 	return fp;
 }
 
