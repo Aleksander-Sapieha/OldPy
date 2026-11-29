@@ -71,7 +71,6 @@ main(argc, argv)
 	
 	setpythonpath(getpythonpath());
 	setpythonargv(argc-1, argv+1);
-	
 	goaway(run(fp, filename == NULL ? "<stdin>" : filename));
 	/*NOTREACHED*/
 }

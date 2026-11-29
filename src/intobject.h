@@ -39,6 +39,9 @@ The type intobject is (unfortunately) exposed bere so we can declare
 TrueObject and FalseObject below; don't use this.
 */
 
+#ifndef _INTOBJECT
+#define _INTOBJECT
+
 typedef struct {
 	OB_HEAD
 	long ob_ival;
@@ -70,3 +73,5 @@ extern intobject FalseObject, TrueObject; /* Don't use these directly */
 
 /* Macro, trading safety for speed */
 #define GETINTVALUE(op) ((op)->ob_ival)
+
+#endif // _INTOBJECT

@@ -369,14 +369,16 @@ parsestr(s)
 	int len;
 	char *buf;
 	char *p;
+	char quote;
 	int c;
-	if (*s != '\'') {
+	quote = *s;
+	if (quote != '\'' && quote != '"') {
 		err_badcall();
 		return NULL;
 	}
 	s++;
 	len = strlen(s);
-	if (s[--len] != '\'') {
+	if (s[--len] != quote) {
 		err_badcall();
 		return NULL;
 	}
@@ -384,7 +386,7 @@ parsestr(s)
 		return newsizedstringobject(s, len);
 	v = newsizedstringobject((char *)NULL, len);
 	p = buf = getstringvalue(v);
-	while (*s != '\0' && *s != '\'') {
+	while (*s != '\0' && *s != quote) {
 		if (*s != '\\') {
 			*p++ = *s++;
 			continue;
@@ -393,7 +395,22 @@ parsestr(s)
 		switch (*s++) {
 		/* XXX This assumes ASCII! */
 		case '\\': *p++ = '\\'; break;
-		case '\'': *p++ = '\''; break;
+		case '\'':
+			if (quote == '\'')
+				*p++ = '\'';
+			else {
+				*p++ = '\\';
+				*p++ = '\'';
+			}
+			break;
+		case '"':
+			if (quote == '"')
+				*p++ = '"';
+			else {
+				*p++ = '\\';
+				*p++ = '"';
+			}
+			break;
 		case 'b': *p++ = '\b'; break;
 		case 'f': *p++ = '\014'; break; /* FF */
 		case 't': *p++ = '\t'; break;

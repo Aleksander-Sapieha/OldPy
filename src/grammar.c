@@ -208,7 +208,7 @@ translabel(g, lb)
 				printf("Label %s is a keyword\n", lb->lb_str);
 			lb->lb_type = NAME;
 			lb->lb_str++;
-			p = strchr(lb->lb_str, '\'');
+			p = strchr(lb->lb_str, lb->lb_str[0]);;
 			if (p)
 				*p = '\0';
 		}

@@ -129,7 +129,7 @@ get_module(m, name, m_ret)
 	int err;
 	char namebuf[256];
 	
-	fp = open_module(name, ".py", namebuf);
+	fp = open_module(name, ".ogpy", namebuf);
 	if (fp == NULL) {
 		if (m == NULL)
 			err_setstr(NameError, name);

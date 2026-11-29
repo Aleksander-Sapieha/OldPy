@@ -383,7 +383,7 @@ GENSOURCES=	acceler.c fgetsintr.c grammar1.c \
 # ============
 
 python:		libpython.a $(OBJECTS) $(LIBDEPS) Makefile
-		$(CC) $(CFLAGS) $(OBJECTS) $(LIBS) -o python
+		$(CC) $(CFLAGS) $(OBJECTS) $(LIBS) -o ogpy
 
 libpython.a:	$(LIBOBJECTS)
 		-rm -f @lib

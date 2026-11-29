@@ -467,26 +467,34 @@ tok_get(tok, p_start, p_end)
 		return NUMBER;
 	}
 	
-	/* String */
-	if (c == '\'') {
+	/* String now supports both '' and "" */
+	if (c == '\'' || c == '"') {
+		int quote = c;
+
 		for (;;) {
 			c = tok_nextc(tok);
+
 			if (c == '\n' || c == EOF) {
 				tok->done = E_TOKEN;
 				return ERRORTOKEN;
 			}
+
 			if (c == '\\') {
 				c = tok_nextc(tok);
 				*p_end = tok->cur;
+
 				if (c == '\n' || c == EOF) {
 					tok->done = E_TOKEN;
 					return ERRORTOKEN;
 				}
+
 				continue;
 			}
-			if (c == '\'')
+
+			if (c == quote)
 				break;
 		}
+
 		*p_end = tok->cur;
 		return STRING;
 	}
