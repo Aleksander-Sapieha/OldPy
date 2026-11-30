@@ -9,4 +9,4 @@ def version():
     print sys.version()
 
 def print_cmodules():
-    print "time, math, regexp, sys, and posix"
+    print "time\nmath\nregexp\nsys\nposix"
