@@ -1,0 +1,18 @@
+import posix
+
+def system(command):
+	posix.system(command)
+
+def cd(dir):
+	posix.chdir(dir)
+def ls():
+	posix.system("ls")
+
+def edit(path):
+	posix.system("nano " + path)
+
+def mkdir(dir):
+	posix.mkdir(dir)
+
+def pyrun(path):
+	posix.system("ogpy " + path)
