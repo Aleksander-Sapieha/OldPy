@@ -1,0 +1,16 @@
+import posix
+
+def add():
+	posix.system("git add *")
+
+def commit(msg):
+	posix.system("git commit -m " + msg)
+
+def push():
+	posix.system("git push")
+
+def pull():
+	posix.system("git pull")
+
+def clone(url):
+	posix.system("git clone " + url)
