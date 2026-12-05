@@ -1,0 +1,57 @@
+import fnmatch
+import glob
+import posix
+
+TestFailed = 'filename wildcard test failed'
+
+def check(name, pattern, expected):
+	if fnmatch.fnmatch(name, pattern) <> expected:
+		raise TestFailed, (name, pattern, expected)
+
+check('', '', 1)
+check('abc', 'abc', 1)
+check('abcd', 'abc', 0)
+check('', '?', 0)
+check('a', '?', 1)
+check('ab', '?', 0)
+check('abc', 'a?c', 1)
+check('abcd', 'a?c', 0)
+check('', '*', 1)
+check('abc', '*', 1)
+check('abc', 'abc*', 1)
+check('abc', 'a*c', 1)
+check('abbbc', 'a*c', 1)
+check('ab', 'a*c', 0)
+check('abc', '*abc', 1)
+check('ab', 'a*?', 1)
+check('a', 'a*?', 0)
+check('ab', '**?', 1)
+check('', '**?', 0)
+check('abbbc', 'a**?c', 1)
+check('abc', 'a*c?', 0)
+check('a', '[a]', 0)
+
+if fnmatch.fnmatchlist(['a', 'ab', 'abc'], 'a?') <> ['ab']:
+	raise TestFailed, 'fnmatchlist'
+
+dirname = 'fnmatch_test_tmp'
+posix.mkdir(dirname, 0777)
+created = []
+try:
+	for name in ['a', 'ab', 'abc', '.ab']:
+		filename = dirname + '/' + name
+		f = open(filename, 'w')
+		f.close()
+		created.append(filename)
+	if glob.glob1(dirname, 'a?') <> ['ab']:
+		raise TestFailed, 'glob question mark'
+	result = glob.glob1(dirname, 'a*?')
+	result.sort()
+	if result <> ['ab', 'abc']:
+		raise TestFailed, 'glob star and question mark'
+	if glob.glob1(dirname, '.a*') <> ['.ab']:
+		raise TestFailed, 'glob hidden file'
+finally:
+	for filename in created:
+		posix.unlink(filename)
+	posix.rmdir(dirname)
