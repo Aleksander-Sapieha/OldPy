@@ -1,0 +1,45 @@
+import xml
+
+TestFailed = 'XML test failed'
+
+def check(condition, message):
+	if not condition:
+		raise TestFailed, message
+
+doc = xml.parse('<?xml version="1.0"?><!--before--><root id="1" note="A &amp; B">before <child>inner &lt; text</child> after<br/>tail<![CDATA[<raw>]]></root>')
+check(doc['tag'] = 'root', 'root tag')
+check(doc['attributes']['id'] = '1', 'attribute value')
+check(doc['attributes']['note'] = 'A & B', 'attribute entity')
+check(len(doc['children']) = 5, 'child ordering')
+check(doc['children'][0] = 'before ', 'leading text')
+check(doc['children'][1]['tag'] = 'child', 'nested tag')
+check(doc['children'][1]['children'][0] = 'inner < text', 'text entity')
+check(doc['children'][2] = ' after', 'text after child')
+check(doc['children'][3]['tag'] = 'br', 'empty element')
+check(doc['children'][4] = 'tail<raw>', 'CDATA')
+
+doc = xml.loads('<!DOCTYPE root [<!ENTITY ignored "value">]><root>&#65;&#x1F600;</root>')
+check(doc['children'][0] = 'A' + chr(240) + chr(159) + chr(152) + chr(128), 'character references')
+
+def check_invalid(text):
+	failed = 0
+	try:
+		xml.loads(text)
+	except xml.xml_error:
+		failed = 1
+	if not failed:
+		raise TestFailed, ('accepted invalid XML', text)
+
+check_invalid('<root>')
+check_invalid('<root></wrong>')
+check_invalid('<root>&unknown;</root>')
+check_invalid('<root a=unquoted/>')
+check_invalid('<root/><extra/>')
+
+f = open('xml_test_tmp', 'w')
+f.write('<file><value>loaded</value></file>')
+f.close()
+doc = xml.load('xml_test_tmp')
+check(doc['children'][0]['children'][0] = 'loaded', 'file loading')
+import posix
+posix.unlink('xml_test_tmp')
