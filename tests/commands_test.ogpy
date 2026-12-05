@@ -1,0 +1,27 @@
+import commands
+import posix
+
+TestFailed = 'shell argument quoting test failed'
+
+def check(value, quoted):
+	filename = 'commands_test_tmp'
+	try:
+		status = posix.system("printf '%s'" + quoted + ' > ' + filename)
+		if status <> 0:
+			raise TestFailed, 'shell command failed'
+		f = open(filename, 'r')
+		result = f.read(1024)
+		f.close()
+		if result <> value:
+			raise TestFailed, (value, result)
+	finally:
+		posix.unlink(filename)
+
+for value in ['', 'plain', 'with spaces', "single'quote", \
+	'double"quote', "both'\"quotes", "dollar'$HOME", \
+	"backslash'\\", "backtick'`printf substituted`", \
+	"mixed'\\`printf substituted`$HOME\"\nnext"]:
+	check(value, commands.mkarg(value))
+
+check("dir/file'`printf substituted`", \
+	commands.mk2arg('dir', "file'`printf substituted`"))
