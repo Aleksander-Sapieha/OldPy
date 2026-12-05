@@ -2,6 +2,8 @@ print int("1")
 print int(1)
 if int(" -12 ") <> -12:
 	raise TestFailed, 'int() from signed decimal string'
+if int("+12") <> 12:
+	raise TestFailed, 'int() from positive decimal string'
 failed = 0
 try:
 	int("12x")
@@ -9,3 +11,10 @@ except TypeError:
 	failed = 1
 if not failed:
 	raise TestFailed, 'int() rejects malformed decimal string'
+failed = 0
+try:
+	int("999999999999999999999999999999999999999999999999999999")
+except TypeError:
+	failed = 1
+if not failed:
+	raise TestFailed, 'int() rejects overflowing decimal string'

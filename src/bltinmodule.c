@@ -38,7 +38,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include "modsupport.h"
 
 #include <ctype.h>
-#include <errno.h>
+#include <limits.h>
 
 static object *
 builtin_abs(self, v)
@@ -245,7 +245,9 @@ builtin_int(self, v)
 	object *self;
 	object *v;
 {
-	char *str, *end, *limit;
+	char *str, *p, *limit;
+	unsigned long value, max_value;
+	int negative, digit, digits;
 	long x;
 	if (v == NULL) {
 		/* */
@@ -261,18 +263,48 @@ builtin_int(self, v)
 	else if (is_stringobject(v)) {
 		str = getstringvalue(v);
 		limit = str + getstringsize(v);
-		errno = 0;
-		x = strtol(str, &end, 10);
-		while (end < limit && isspace((unsigned char)*end))
-			end++;
-		if (end == str || end != limit || errno == ERANGE) {
+		p = str;
+		while (p < limit && isspace((unsigned char)*p))
+			p++;
+		negative = 0;
+		if (p < limit && (*p == '+' || *p == '-')) {
+			negative = *p == '-';
+			p++;
+		}
+		max_value = (unsigned long)LONG_MAX;
+		if (negative)
+			max_value = (unsigned long)(-(LONG_MIN + 1)) + 1UL;
+		value = 0;
+		digits = 0;
+		while (p < limit && *p >= '0' && *p <= '9') {
+			digit = *p - '0';
+			if (value > (max_value - digit) / 10) {
+				err_setstr(TypeError,
+					"int() argument must be a valid decimal string");
+				return NULL;
+			}
+			value = value * 10 + digit;
+			digits++;
+			p++;
+		}
+		while (p < limit && isspace((unsigned char)*p))
+			p++;
+		if (digits == 0 || p != limit) {
 			err_setstr(TypeError,
 				"int() argument must be a valid decimal string");
 			return NULL;
 		}
+		if (negative) {
+			if (value == max_value)
+				x = LONG_MIN;
+			else
+				x = -(long)value;
+		}
+		else
+			x = (long)value;
 		return newintobject(x);
 	}
-	err_setstr(TypeError, "int() argument must be float or int");
+	err_setstr(TypeError, "int() argument must be float, int, or string");
 	return NULL;
 }
 
