@@ -8,25 +8,25 @@ def fnmatch(name, pat):
 	return name = pat
 
 def fnmatch1(name, pat):
+	j = 0
 	for i in range(len(pat)):
 		c = pat[i]
 		if c = '*':
 			restpat = pat[i+1:]
-			if '*' in restpat or '?' in restpat or '[' in restpat:
-				for i in range(i, len(name)):
-					if fnmatch1(name[i:], restpat):
-						return 1
-				return 0
-			else:
-				return name[len(name)-len(restpat):] = restpat
+			if not restpat: return 1
+			for k in range(j, len(name)+1):
+				if fnmatch1(name[k:], restpat):
+					return 1
+			return 0
 		elif c = '?':
-			if len(name) <= i : return 0
+			if len(name) <= j: return 0
 		elif c = '[':
 			return 0 # XXX
 		else:
-			if name[i:i+1] <> c:
+			if name[j:j+1] <> c:
 				return 0
-	return 1
+		j = j+1
+	return j = len(name)
 
 def fnmatchlist(names, pat):
 	res = []
