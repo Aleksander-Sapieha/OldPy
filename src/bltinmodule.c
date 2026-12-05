@@ -37,6 +37,9 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include "ceval.h"
 #include "modsupport.h"
 
+#include <ctype.h>
+#include <errno.h>
+
 static object *
 builtin_abs(self, v)
 	object *self;
@@ -242,6 +245,8 @@ builtin_int(self, v)
 	object *self;
 	object *v;
 {
+	char *str, *end, *limit;
+	long x;
 	if (v == NULL) {
 		/* */
 	}
@@ -252,6 +257,20 @@ builtin_int(self, v)
 	else if (is_floatobject(v)) {
 		double x = getfloatvalue(v);
 		return newintobject((long)x);
+	}
+	else if (is_stringobject(v)) {
+		str = getstringvalue(v);
+		limit = str + getstringsize(v);
+		errno = 0;
+		x = strtol(str, &end, 10);
+		while (end < limit && isspace((unsigned char)*end))
+			end++;
+		if (end == str || end != limit || errno == ERANGE) {
+			err_setstr(TypeError,
+				"int() argument must be a valid decimal string");
+			return NULL;
+		}
+		return newintobject(x);
 	}
 	err_setstr(TypeError, "int() argument must be float or int");
 	return NULL;
