@@ -1,0 +1,264 @@
+# Basic XML parsing for OldPy.
+#
+# Elements are dictionaries with 'tag', 'attributes', and 'children' keys.
+# Children are element dictionaries or text strings, in document order.
+
+xml_error = 'xml error'
+error = xml_error
+
+def make_element(tag, attributes, children):
+	element = {}
+	element['tag'] = tag
+	element['attributes'] = attributes
+	element['children'] = children
+	return element
+
+class XMLParser():
+	def Create(self, text):
+		self.text = text
+		self.pos = 0
+		self.length = len(text)
+		return self
+	def peek(self):
+		if self.pos >= self.length:
+			return ''
+		return self.text[self.pos]
+	def starts_with(self, value):
+		end = self.pos + len(value)
+		return self.text[self.pos:end] = value
+	def skip_whitespace(self):
+		while self.peek() = ' ' or self.peek() = '\t' or \
+				self.peek() = '\n' or self.peek() = '\r':
+			self.pos = self.pos + 1
+	def is_name_start(self, c):
+		return c = '_' or c = ':' or \
+			(c >= 'A' and c <= 'Z') or (c >= 'a' and c <= 'z')
+	def is_name_char(self, c):
+		return self.is_name_start(c) or \
+			(c >= '0' and c <= '9') or c = '-' or c = '.'
+	def parse_name(self):
+		if not self.is_name_start(self.peek()):
+			raise xml_error, 'expected XML name'
+		start = self.pos
+		self.pos = self.pos + 1
+		while self.is_name_char(self.peek()):
+			self.pos = self.pos + 1
+		return self.text[start:self.pos]
+	def skip_comment(self):
+		self.pos = self.pos + 4
+		while self.pos < self.length and not self.starts_with('-->'):
+			self.pos = self.pos + 1
+		if self.pos >= self.length:
+			raise xml_error, 'unterminated comment'
+		self.pos = self.pos + 3
+	def skip_processing_instruction(self):
+		self.pos = self.pos + 2
+		while self.pos < self.length and not self.starts_with('?>'):
+			self.pos = self.pos + 1
+		if self.pos >= self.length:
+			raise xml_error, 'unterminated processing instruction'
+		self.pos = self.pos + 2
+	def skip_doctype(self):
+		self.pos = self.pos + 9
+		depth = 0
+		quote = ''
+		while self.pos < self.length:
+			c = self.peek()
+			if quote:
+				if c = quote:
+					quote = ''
+			elif c = '"' or c = "'":
+				quote = c
+			elif c = '[':
+				depth = depth + 1
+			elif c = ']':
+				if depth > 0:
+					depth = depth - 1
+			elif c = '>' and depth = 0:
+				self.pos = self.pos + 1
+				return
+			self.pos = self.pos + 1
+		raise xml_error, 'unterminated document type'
+	def skip_misc(self):
+		while 1:
+			self.skip_whitespace()
+			if self.starts_with('<!--'):
+				self.skip_comment()
+			elif self.starts_with('<?'):
+				self.skip_processing_instruction()
+			elif self.starts_with('<!DOCTYPE'):
+				self.skip_doctype()
+			else:
+				break
+	def append_text(self, (children, text)):
+		if text:
+			if len(children) > 0 and \
+					type(children[len(children) - 1]) = type(''):
+				children[len(children) - 1] = \
+					children[len(children) - 1] + text
+			else:
+				children.append(text)
+	def parse(self):
+		self.skip_misc()
+		if self.pos >= self.length:
+			raise xml_error, 'missing document element'
+		root = self.parse_element()
+		self.skip_misc()
+		if self.pos <> self.length:
+			raise xml_error, 'unexpected data after document element'
+		return root
+	def parse_element(self):
+		if self.peek() <> '<' or self.starts_with('</'):
+			raise xml_error, 'expected element'
+		self.pos = self.pos + 1
+		tag = self.parse_name()
+		attributes = {}
+		while 1:
+			self.skip_whitespace()
+			if self.starts_with('/>'):
+				self.pos = self.pos + 2
+				return make_element(tag, attributes, [])
+			if self.peek() = '>':
+				self.pos = self.pos + 1
+				break
+			name = self.parse_name()
+			if attributes.has_key(name):
+				raise xml_error, 'duplicate attribute'
+			self.skip_whitespace()
+			if self.peek() <> '=':
+				raise xml_error, 'expected equals after attribute name'
+			self.pos = self.pos + 1
+			self.skip_whitespace()
+			quote = self.peek()
+			if quote <> '"' and quote <> "'":
+				raise xml_error, 'expected quoted attribute value'
+			self.pos = self.pos + 1
+			start = self.pos
+			while self.pos < self.length and self.peek() <> quote:
+				if self.peek() = '<':
+					raise xml_error, 'less-than sign in attribute'
+				self.pos = self.pos + 1
+			if self.pos >= self.length:
+				raise xml_error, 'unterminated attribute value'
+			value = self.decode_entities(self.text[start:self.pos])
+			self.pos = self.pos + 1
+			attributes[name] = value
+		children = []
+		while 1:
+			if self.pos >= self.length:
+				raise xml_error, 'unterminated element'
+			if self.starts_with('</'):
+				self.pos = self.pos + 2
+				close_tag = self.parse_name()
+				self.skip_whitespace()
+				if self.peek() <> '>':
+					raise xml_error, 'expected closing angle bracket'
+				self.pos = self.pos + 1
+				if close_tag <> tag:
+					raise xml_error, 'mismatched closing tag'
+				return make_element(tag, attributes, children)
+			if self.starts_with('<!--'):
+				self.skip_comment()
+			elif self.starts_with('<?'):
+				self.skip_processing_instruction()
+			elif self.starts_with('<![CDATA['):
+				self.pos = self.pos + 9
+				start = self.pos
+				while self.pos < self.length and not self.starts_with(']]>'):
+					self.pos = self.pos + 1
+				if self.pos >= self.length:
+					raise xml_error, 'unterminated CDATA section'
+				self.append_text(children, self.text[start:self.pos])
+				self.pos = self.pos + 3
+			elif self.peek() = '<':
+				children.append(self.parse_element())
+			else:
+				start = self.pos
+				while self.pos < self.length and self.peek() <> '<':
+					self.pos = self.pos + 1
+				text = self.decode_entities(self.text[start:self.pos])
+				self.append_text(children, text)
+	def decode_entities(self, text):
+		result = ''
+		pos = 0
+		while pos < len(text):
+			if text[pos] <> '&':
+				result = result + text[pos]
+				pos = pos + 1
+			else:
+				end = pos + 1
+				while end < len(text) and text[end] <> ';':
+					end = end + 1
+				if end >= len(text):
+					raise xml_error, 'unterminated entity reference'
+				entity = text[pos + 1:end]
+				if entity = 'amp':
+					result = result + '&'
+				elif entity = 'lt':
+					result = result + '<'
+				elif entity = 'gt':
+					result = result + '>'
+				elif entity = 'quot':
+					result = result + '"'
+				elif entity = 'apos':
+					result = result + "'"
+				elif entity[:1] = '#':
+					result = result + self.decode_character_reference(entity[1:])
+				else:
+					raise xml_error, 'unknown entity reference'
+				pos = end + 1
+		return result
+	def decode_character_reference(self, digits):
+		base = 10
+		if digits[:1] = 'x' or digits[:1] = 'X':
+			base = 16
+			digits = digits[1:]
+		if not digits:
+			raise xml_error, 'empty character reference'
+		value = 0
+		for c in digits:
+			if c >= '0' and c <= '9':
+				digit = ord(c) - ord('0')
+			elif base = 16 and c >= 'a' and c <= 'f':
+				digit = ord(c) - ord('a') + 10
+			elif base = 16 and c >= 'A' and c <= 'F':
+				digit = ord(c) - ord('A') + 10
+			else:
+				raise xml_error, 'invalid character reference'
+			if digit >= base:
+				raise xml_error, 'invalid character reference'
+			value = value * base + digit
+			if value > 1114111:
+				raise xml_error, 'character reference out of range'
+		if value = 9 or value = 10 or value = 13 or \
+				(value >= 32 and value <= 55295) or \
+				(value >= 57344 and value <= 65533) or \
+				(value >= 65536 and value <= 1114111):
+			if value < 128:
+				return chr(value)
+			if value < 2048:
+				return chr(192 + value / 64) + chr(128 + value % 64)
+			if value < 65536:
+				return chr(224 + value / 4096) + \
+					chr(128 + value / 64 % 64) + chr(128 + value % 64)
+			return chr(240 + value / 262144) + \
+				chr(128 + value / 4096 % 64) + \
+				chr(128 + value / 64 % 64) + chr(128 + value % 64)
+		raise xml_error, 'invalid XML character reference'
+
+def parse(text):
+	return XMLParser().Create(text).parse()
+
+def loads(text):
+	return parse(text)
+
+def load(file):
+	f = open(file, 'r')
+	text = ''
+	while 1:
+		line = f.readline()
+		if not line:
+			break
+		text = text + line
+	f.close()
+	return loads(text)
