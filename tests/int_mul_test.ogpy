@@ -1,0 +1,50 @@
+TestFailed = 'integer multiplication test failed'
+
+if 1 * 1 <> 1 or 0 * -9 <> 0 or -9 * 0 <> 0:
+	raise TestFailed, 'identity and zero'
+if 7 * 6 <> 42 or -7 * 6 <> -42:
+	raise TestFailed, 'positive and negative operands'
+if 7 * -6 <> -42 or -7 * -6 <> 42:
+	raise TestFailed, 'negative and positive operands'
+if 2147483647 * 1 <> 2147483647:
+	raise TestFailed, '32-bit boundary'
+
+n = 1
+overflowed = 0
+for i in range(128):
+	try:
+		next = n * 2
+	except RuntimeError:
+		overflowed = 1
+		break
+	n = next
+if not overflowed:
+	raise TestFailed, 'could not find integer boundary'
+maximum = n + (n - 1)
+minimum = -n - n
+if maximum * 1 <> maximum or 1 * maximum <> maximum:
+	raise TestFailed, 'maximum value'
+if minimum * 1 <> minimum or 1 * minimum <> minimum:
+	raise TestFailed, 'minimum value'
+if n * -2 <> minimum or -2 * n <> minimum:
+	raise TestFailed, 'exact minimum product'
+if -n * -1 <> n:
+	raise TestFailed, 'negative operands at boundary'
+
+def check_overflow(a, b):
+	failed = 0
+	try:
+		result = a * b
+	except RuntimeError:
+		failed = 1
+	if not failed:
+		raise TestFailed, 'overflow not detected'
+
+check_overflow(maximum, 2)
+check_overflow(2, maximum)
+check_overflow(minimum, 2)
+check_overflow(2, minimum)
+check_overflow(minimum, -1)
+check_overflow(-1, minimum)
+check_overflow(-n, -2)
+check_overflow(-2, -n)
