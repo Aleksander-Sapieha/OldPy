@@ -1,0 +1,17 @@
+import json
+
+def test_json_loads():
+    text = '{"true": [{"test": null}]}'
+    result = json.loads(text)
+    print(result["true"][0]["test"])
+
+def test_json_dumps():
+    obj = {}
+    obj["true"] = []
+    obj["true"].append({})
+    obj["true"][0]["test"] = None
+    json.dump(obj, "test.json")
+    print(obj)
+
+test_json_loads()
+test_json_dumps()

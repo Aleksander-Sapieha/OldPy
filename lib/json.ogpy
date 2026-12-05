@@ -1,0 +1,248 @@
+# JSON handling library for OldPy
+
+def parse_integer(text):
+    result = 0
+    negative = 0
+    pos = 0
+    if text[0] = "-":
+        negative = 1
+        pos = 1
+    digits = "0123456789"
+    while pos < len(text):
+        c = text[pos]
+        digit = 0
+        while digit < 10:
+            if c = digits[digit]:
+                break
+            digit = digit + 1
+        if digit = 10:
+            print "Invalid integer"
+            return None
+        old_result = result
+        result = 0
+        counter = 0
+        while counter < 10:
+            result = result + old_result
+            counter = counter + 1
+        result = result + digit
+        pos = pos + 1
+    if negative:
+        result = 0 - result
+    return result
+
+class JSONParser():
+    def Create(self, text):
+        self.text = text
+        self.pos = 0
+        self.length = len(text)
+        return self
+    def peek(self):
+        if self.pos >= self.length:
+            return ""
+        return self.text[self.pos]
+    def skip_whitespace(self):
+        while self.pos < self.length:
+            c = self.peek()
+            if c = " " or c = "\t" or c = "\n" or c = "\r":
+                self.pos = self.pos + 1
+            else:
+                break
+    def parse(self):
+        self.skip_whitespace()
+        result = self.parse_value()
+        self.skip_whitespace()
+        if self.pos = self.length:
+            return result
+        print "Unexpected trailing data"
+        return None
+    def parse_value(self):
+        self.skip_whitespace()
+        c = self.peek()
+        if c = '"':
+            return self.parse_string()
+        if c = "t":
+            end = self.pos + 4
+            if self.text[self.pos:end] = "true":
+                self.pos = end
+                return 1
+            print "Invalid literal"
+            return None
+        if c = "f":
+            end = self.pos + 5
+            if self.text[self.pos:end] = "false":
+                self.pos = end
+                return 0
+            print "Invalid literal"
+            return None
+        if c = "n":
+            end = self.pos + 4
+            if self.text[self.pos:end] = "null":
+                self.pos = end
+                return None
+            print "Invalid literal"
+            return None
+        if c = "-" or (c >= "0" and c <= "9"):
+            return self.parse_number()
+        if c = "[":
+            return self.parse_array()
+        if c = "{":
+            return self.parse_object()
+        print "Invalid JSON value"
+        return None
+    def parse_string(self):
+        self.pos = self.pos + 1
+        result = ""
+        while self.pos < self.length:
+            c = self.peek()
+            self.pos = self.pos + 1
+            if c = '"':
+                return result
+            if c = "\\":
+                if self.pos >= self.length:
+                    print "Unfinished escape"
+                    return None
+                escape = self.peek()
+                self.pos = self.pos + 1
+                if escape = '"':
+                    result = result + '"'
+                elif escape = "\\":
+                    result = result + "\\"
+                elif escape = "/":
+                    result = result + "/"
+                elif escape = "n":
+                    result = result + "\n"
+                elif escape = "r":
+                    result = result + "\r"
+                elif escape = "t":
+                    result = result + "\t"
+                elif escape = "b":
+                    result = result + "\b"
+                elif escape = "f":
+                    result = result + "\f"
+                else:
+                    print "Invalid escape"
+                    return None
+            else:
+                result = result + c
+        print "Unterminated string"
+        return None
+    def parse_number(self):
+        start = self.pos
+        if self.peek() = "-":
+            self.pos = self.pos + 1
+        digits = "0123456789"
+        if self.peek() not in digits:
+            print "Invalid number"
+            return None
+        while self.peek() in digits:
+            self.pos = self.pos + 1
+        is_float = 0
+        if self.peek() = ".":
+            is_float = 1
+            self.pos = self.pos + 1
+            if self.peek() not in digits:
+                print "Invalid number"
+                return None
+            while self.peek() in digits:
+                self.pos = self.pos + 1
+        number = self.text[start:self.pos]
+        if is_float:
+            return float(number)
+        return parse_integer(number)
+    def parse_array(self):
+        self.pos = self.pos + 1
+        result = []
+        self.skip_whitespace()
+        if self.peek() = "]":
+            self.pos = self.pos + 1
+            return result
+        while 1:
+            result.append(self.parse_value())
+            self.skip_whitespace()
+            if self.peek() = "]":
+                self.pos = self.pos + 1
+                return result
+            if self.peek() = ",":
+                self.pos = self.pos + 1
+                self.skip_whitespace()
+            else:
+                print "Expected comma in array"
+                return None
+    def parse_object(self):
+        self.pos = self.pos + 1
+        result = {}
+        self.skip_whitespace()
+        if self.peek() = "}":
+            self.pos = self.pos + 1
+            return result
+        while 1:
+            key = self.parse_string()
+            if key = None:
+                return None
+            self.skip_whitespace()
+            if self.peek() = ":":
+                self.pos = self.pos + 1
+            else:
+                print "Expected colon in object"
+                return None
+            self.skip_whitespace()
+            value = self.parse_value()
+            result[key] = value
+            self.skip_whitespace()
+            if self.peek() = "}":
+                self.pos = self.pos + 1
+                return result
+            if self.peek() = ",":
+                self.pos = self.pos + 1
+                self.skip_whitespace()
+            else:
+                print "Expected comma in object"
+                return None
+
+def loads(text):
+    parser = JSONParser().Create(text)
+    return parser.parse()
+
+def dumps(obj):
+    if obj = None:
+        return "null"
+    if obj = 1:
+        return "true"
+    if obj = 0:
+        return "false"
+    if type(obj) = type(1) or type(obj) = type(1.0):
+        return str(obj)
+    if type(obj) = type(""):
+        return '"' + obj + '"'
+    if type(obj) = type([]):
+        result = "["
+        first = 1
+        for item in obj:
+            if first = 0:
+                result = result + ","
+            result = result + dumps(item)
+            first = 0
+        return result + "]"
+    if type(obj) = type({}):
+        result = "{"
+        first = 1
+        for key in obj.keys():
+            if first = 0:
+                result = result + ","
+            result = result + '"' + key + '":' + dumps(obj[key])
+            first = 0
+        return result + "}"
+    print "Unsupported type"
+    return None
+
+def load(file):
+    f = open(file, "r")
+    text = f.read()
+    f.close()
+    return loads(text)
+
+def dump(obj, file):
+    text = dumps(obj)
+    f = open(file, "w")
+    f.write(text)
+    f.close()
