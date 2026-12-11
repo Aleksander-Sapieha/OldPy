@@ -28,11 +28,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 #include "structmember.hpp"
 
-object *
-getmember(addr, mlist, name)
-	char *addr;
-	struct memberlist *mlist;
-	char *name;
+object *getmember(char *addr, struct memberlist *mlist, char *name)
 {
 	struct memberlist *l;
 	
@@ -57,7 +53,7 @@ getmember(addr, mlist, name)
 				v = newfloatobject(*(double*)addr);
 				break;
 			case T_STRING:
-				if (*(char**)addr == NULL) {
+				if (std::string(*(char**)addr) == "") {
 					INCREF(None);
 					v = None;
 				}
@@ -82,12 +78,7 @@ getmember(addr, mlist, name)
 	return NULL;
 }
 
-int
-setmember(addr, mlist, name, v)
-	char *addr;
-	struct memberlist *mlist;
-	char *name;
-	object *v;
+int setmember(char *addr, struct memberlist *mlist, char *name, object *v)
 {
 	struct memberlist *l;
 	

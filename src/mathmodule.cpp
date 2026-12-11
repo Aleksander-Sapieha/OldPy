@@ -50,10 +50,7 @@ getdoublearg(args, px)
 	return err_badarg();
 }
 
-static int
-get2doublearg(args, px, py)
-	register object *args;
-	double *px, *py;
+static int get2doublearg(register object *args, double *px, double *py)
 {
 	if (args == NULL || !is_tupleobject(args) || gettuplesize(args) != 2)
 		return err_badarg();
@@ -62,9 +59,7 @@ get2doublearg(args, px, py)
 }
 
 static object *
-math_1(args, func)
-	object *args;
-	double (*func) FPROTO((double));
+math_1(object *args, double (*func) FPROTO((double)))
 {
 	double x;
 	if (!getdoublearg(args, &x))
@@ -77,10 +72,7 @@ math_1(args, func)
 		return newfloatobject(x);
 }
 
-static object *
-math_2(args, func)
-	object *args;
-	double (*func) FPROTO((double, double));
+static object *math_2(object *args, double (*func) (double, double))
 {
 	double x, y;
 	if (!get2doublearg(args, &x, &y))
@@ -94,12 +86,12 @@ math_2(args, func)
 }
 
 #define FUNC1(stubname, func) \
-	static object * stubname(self, args) object *self, *args; { \
+	static object * stubname(object *self, object *args) { \
 		return math_1(args, func); \
 	}
 
 #define FUNC2(stubname, func) \
-	static object * stubname(self, args) object *self, *args; { \
+	static object * stubname(object *self, object *args) { \
 		return math_2(args, func); \
 	}
 
