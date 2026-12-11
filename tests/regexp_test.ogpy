@@ -1,0 +1,9 @@
+import regexp
+
+TestFailed = 'regular expression compilation failed'
+
+r = regexp.compile('a(bc)d')
+if r.exec('zabcdz') <> ((1, 5), (2, 4)):
+	raise TestFailed, 'capture group'
+if r.exec('other') <> ():
+	raise TestFailed, 'non-match'
