@@ -32,6 +32,8 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
    Error messages and status info during the generation process are
    written to stdout, or sometimes to stderr. */
 
+#include <print>
+
 #include "pgenheaders.hpp"
 #include "grammar.hpp"
 #include "node.hpp"
@@ -41,16 +43,13 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 int debugging;
 
 /* Forward */
-grammar *getgrammar PROTO((char *filename));
+grammar *getgrammar(char *filename);
 #ifdef THINK_C
-int main PROTO((int, char **));
-char *askfile PROTO((void));
+int main(int, char **);
+char *askfile(void);
 #endif
 
-int
-main(argc, argv)
-	int argc;
-	char **argv;
+int main(int argc, char **argv)
 {
 	grammar *g;
 	node *n;
@@ -61,7 +60,7 @@ main(argc, argv)
 	filename = askfile();
 #else
 	if (argc != 2) {
-		fprintf(stderr, "usage: %s grammar\n", argv[0]);
+		std::println("usage: {0} grammar", argv[0]);
 		exit(2);
 	}
 	filename = argv[1];
@@ -69,26 +68,24 @@ main(argc, argv)
 	g = getgrammar(filename);
 	fp = fopen("graminit.c", "w");
 	if (fp == NULL) {
-		perror("graminit.c");
+		std::perror("graminit.c");
 		exit(1);
 	}
-	printf("Writing graminit.c ...\n");
+	std::println("Writing graminit.c ...");
 	printgrammar(g, fp);
 	fclose(fp);
 	fp = fopen("graminit.h", "w");
 	if (fp == NULL) {
-		perror("graminit.h");
+		std::perror("graminit.h");
 		exit(1);
 	}
-	printf("Writing graminit.h ...\n");
+	std::println("Writing graminit.h ...");
 	printnonterminals(g, fp);
 	fclose(fp);
 	exit(0);
 }
 
-grammar *
-getgrammar(filename)
-	char *filename;
+grammar *getgrammar(char *filename)
 {
 	FILE *fp;
 	node *n;
@@ -96,50 +93,47 @@ getgrammar(filename)
 	
 	fp = fopen(filename, "r");
 	if (fp == NULL) {
-		perror(filename);
+		std::perror(filename);
 		exit(1);
 	}
 	g0 = meta_grammar();
 	n = NULL;
-	parsefile(fp, filename, g0, g0->g_start, (char *)NULL, (char *)NULL, &n);
+	parsefile(fp, filename, g0, g0->g_start, nullptr, nullptr, &n);
 	fclose(fp);
 	if (n == NULL) {
-		fprintf(stderr, "Parsing error.\n");
+		std::println("Parsing error.");
 		exit(1);
 	}
 	g = pgen(n);
 	if (g == NULL) {
-		printf("Bad grammar.\n");
+		std::println("Bad grammar.");
 		exit(1);
 	}
 	return g;
 }
 
 #ifdef THINK_C
-char *
-askfile()
+char *askfile()
 {
 	char buf[256];
 	static char name[256];
-	printf("Input file name: ");
+	std::print("Input file name: ");
 	if (fgets(buf, sizeof buf, stdin) == NULL) {
-		printf("EOF\n");
+		std::println("EOF");
 		exit(1);
 	}
 	/* XXX The (unsigned char *) case is needed by THINK C 3.0 */
 	if (sscanf(/*(unsigned char *)*/buf, " %s ", name) != 1) {
-		printf("No file\n");
+		std::println("No file");
 		exit(1);
 	}
 	return name;
 }
 #endif
 
-void
-fatal(msg)
-	char *msg;
+void fatal(char *msg)
 {
-	fprintf(stderr, "pgen: FATAL ERROR: %s\n", msg);
+	std::println("pgen: FATAL ERROR: {0}", msg);
 	exit(1);
 }
 

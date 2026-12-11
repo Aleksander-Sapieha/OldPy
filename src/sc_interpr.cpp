@@ -27,6 +27,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #define SCDEBUG
 #endif
 #include <stdio.h>
+#include <print>
 
 #include <ailamoeba.h>
 
@@ -74,9 +75,7 @@ extern getcapability();
  *	 Clean up the mess the loops make.
  */
 
-static void
-xCleanUpLoops(sc_pb)
-	struct sc_ProcessBlock *sc_pb;
+static void xCleanUpLoops(struct sc_ProcessBlock *sc_pb)
 {
 	TpsLoop prev, this;
 
@@ -92,10 +91,7 @@ xCleanUpLoops(sc_pb)
 	free((char *)prev);
 }
 
-static int
-findendloop(label, sc_pb)
-	TscOperand label;
-	struct sc_ProcessBlock *sc_pb;
+static int findendloop(TscOperand label, struct sc_ProcessBlock *sc_pb)
 {
 	TscOperand operand;
 	TscOpcode opcode;
@@ -117,10 +113,7 @@ findendloop(label, sc_pb)
 }
 
 static int
-findloop(ret, label, sc_pb)
-	TpsLoop *ret;
-	TscOperand label;
-	struct sc_ProcessBlock *sc_pb;
+findloop(TpsLoop *ret, TscOperand label, struct sc_ProcessBlock *sc_pb)
 {
 	TpsLoop walk;
 
@@ -160,9 +153,7 @@ findloop(ret, label, sc_pb)
 #ifdef 0
 
 static void
-removeloop(this, sc_pb)
-	TpsLoop this;
-	struct sc_ProcessBlock *sc_pb;
+removeloop(TpsLoop this, struct sc_ProcessBlock *sc_pb)
 {
 	TpsLoop walk, prev = NULL;
 
@@ -183,9 +174,7 @@ removeloop(this, sc_pb)
 #endif
 
 static int
-init(self, sc_pb)
-	object *self;
-	struct sc_ProcessBlock *sc_pb;
+init(object *self, struct sc_ProcessBlock *sc_pb)
 {
 object *string;
 int datasize;
@@ -209,8 +198,7 @@ int datasize;
 	return datasize;
 }
 
-static void reinit(sc_pb)
-	struct sc_ProcessBlock *sc_pb;
+reinit(struct sc_ProcessBlock *sc_pb)
 {
 	int i;
 
@@ -221,9 +209,7 @@ static void reinit(sc_pb)
 	sc_pb->sp = 0;
 }
 
-static void UnInit(self, sc_pb)
-	object *self;
-	struct sc_ProcessBlock *sc_pb;
+UnInit(object *self, struct sc_ProcessBlock *sc_pb)
 {
 	int i;
 
@@ -234,8 +220,7 @@ static void UnInit(self, sc_pb)
 }
 
 static object *
-stacktop(sc_pb)
-	struct sc_ProcessBlock *sc_pb;
+stacktop(struct sc_ProcessBlock *sc_pb)
 {
 
 	if (sc_pb->sp == 0)
@@ -249,9 +234,7 @@ stacktop(sc_pb)
  *	 Push an object on the stack.
  */
 static int
-xPush(element, sc_pb)
-	object *element;
-	struct sc_ProcessBlock *sc_pb;
+xPush(object *element, struct sc_ProcessBlock *sc_pb)
 {
 
 	if (sc_pb->sp >= STKSIZE) {
@@ -264,7 +247,7 @@ xPush(element, sc_pb)
 	}
 	INCREF(element);
 #ifdef STACK_TRACE
-	printf("pushed :");
+	std::print("pushed :");
 	printobject(element, stdout, 0);
 	printf("\n");
 #endif
@@ -276,10 +259,7 @@ xPush(element, sc_pb)
  *	 Perform the RPC.
  */
 static int
-xTrans(self,cmd, sc_pb)
-	object *self;
-	TscOperand cmd;
-	struct sc_ProcessBlock *sc_pb;
+xTrans(object *self, TscOperand cmd, struct sc_ProcessBlock *sc_pb)
 {
 	short ret;
 	capability cap;
@@ -337,9 +317,7 @@ xTrans(self,cmd, sc_pb)
  *	 Test the tuple size.
  */
 static int
-xTTupleS(size, sc_pb)
-	TscOperand size;
-	struct sc_ProcessBlock *sc_pb;
+xTTupleS(TscOperand size, struct sc_ProcessBlock *sc_pb)
 {
 	object *tuple;
 
@@ -356,9 +334,7 @@ xTTupleS(size, sc_pb)
  *	 Unpack a tuple
  */
 static int
-xUnpack(size, sc_pb)
-	TscOperand size;
-	struct sc_ProcessBlock *sc_pb;
+xUnpack(TscOperand size, struct sc_ProcessBlock *sc_pb)
 {
 	object *tuple, *element;
 	int i;
@@ -394,9 +370,7 @@ xUnpack(size, sc_pb)
  *	 Marshal the Ailword to a headerfiels.
  */
 static int
-xAilword(headerfield, sc_pb)
-	TscOperand headerfield;
-	struct sc_ProcessBlock *sc_pb;
+xAilword(TscOperand headerfield, struct sc_ProcessBlock *sc_pb)
 {
 
 	switch(headerfield) {
@@ -425,8 +399,7 @@ xAilword(headerfield, sc_pb)
 }
 
 static int
-xStringS(sc_pb)
-	struct sc_ProcessBlock *sc_pb;
+xStringS(struct sc_ProcessBlock *sc_pb)
 {
 	object *size, *string;
 	int s;
@@ -453,8 +426,7 @@ xStringS(sc_pb)
  *
  */
 static int
-xListS(sc_pb)
-	struct sc_ProcessBlock *sc_pb;
+xListS(struct sc_ProcessBlock *sc_pb)
 {
 	object *size, *list;
 	int s;

@@ -33,6 +33,8 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
    are not part of the static data structure written on graminit.[ch]
    by the parser generator. */
 
+#include <print>
+
 #include "pgenheaders.hpp"
 #include "grammar.hpp"
 #include "token.hpp"
@@ -40,21 +42,21 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 /* Forward references */
 static void fixdfa(grammar *, dfa *);
-static void fixstate PROTO((grammar *, dfa *, state *));
+static void fixstate(grammar *, dfa *, state *);
 
 void addaccelerators(grammar *g)
 {
 	dfa *d;
 	int i;
 #ifdef DEBUG
-	printf("Adding parser accellerators ...\n");
+	std::println("Adding parser accelerators ...");
 #endif
 	d = g->g_dfa;
 	for (i = g->g_ndfas; --i >= 0; d++)
 		fixdfa(g, d);
 	g->g_accel = 1;
 #ifdef DEBUG
-	printf("Done.\n");
+	std::println("Done.");
 #endif
 }
 

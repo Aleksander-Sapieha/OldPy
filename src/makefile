@@ -457,7 +457,7 @@ clobber::	clean
 
 # You may change $(COMPILE) to reflect the default .c.o rule...
 
-COMPILE=	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu89 -x c -MMD -MP -c
+COMPILE=	g++ $(CPPFLAGS) $(CFLAGS) -std=c++26
 
 %.o: %.cpp
 		$(COMPILE) $< -o $@

@@ -29,17 +29,14 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 /* Type object implementation */
 
 static void
-type_print(v, fp, flags)
-	typeobject *v;
-	FILE *fp;
-	int flags;
+type_print(typeobject *v, FILE *fp, int flags)
 {
 	fprintf(fp, "<type '%s'>", v->tp_name);
 }
 
 static object *
-type_repr(v)
-	typeobject *v;
+type_repr(typeobject *v)
+	
 {
 	char buf[100];
 	sprintf(buf, "<type '%.80s'>", v->tp_name);

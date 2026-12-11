@@ -45,9 +45,7 @@ extern typeobject Xxtype;	/* Really static, forward */
 
 #define is_xxobject(v)		((v)->ob_type == &Xxtype)
 
-static xxobject *
-newxxobject(arg)
-	object *arg;
+static xxobject *newxxobject(object *arg)
 {
 	xxobject *xp;
 	xp = NEWOBJ(xxobject, &Xxtype);
@@ -60,17 +58,14 @@ newxxobject(arg)
 /* Xx methods */
 
 static void
-xx_dealloc(xp)
-	xxobject *xp;
+xx_dealloc(xxobject *xp)
 {
 	XDECREF(xp->x_attr);
 	DEL(xp);
 }
 
 static object *
-xx_demo(self, args)
-	xxobject *self;
-	object *args;
+xx_demo(xxobject *self, object *args)
 {
 	if (!getnoarg(args))
 		return NULL;
@@ -84,9 +79,7 @@ static struct methodlist xx_methods[] = {
 };
 
 static object *
-xx_getattr(xp, name)
-	xxobject *xp;
-	char *name;
+xx_getattr(xxobject *xp, char *name)
 {
 	if (xp->x_attr != NULL) {
 		object *v = dictlookup(xp->x_attr, name);
@@ -99,10 +92,7 @@ xx_getattr(xp, name)
 }
 
 static int
-xx_setattr(xp, name, v)
-	xxobject *xp;
-	char *name;
-	object *v;
+xx_setattr(xxobject *xp, char *name, object *v)
 {
 	if (xp->x_attr == NULL) {
 		xp->x_attr = newdictobject();
