@@ -2,7 +2,22 @@
 
 This is an extended and improved version of CPython 0.9.1
 
+## Building during the C++ migration
 
+On Linux, build the interpreter with GNU Make and C and C++ compilers:
+
+```sh
+make
+PYTHONPATH="$PWD/lib" ./src/ogpy tests/regexp_test.ogpy
+make -C src check-node
+```
+
+The migration is incremental: `node.cpp` is compiled as C++ with a C
+interface, while the remaining interpreter sources are still compiled as
+GNU C despite their `.cpp` extensions. The final executable is linked with
+the C++ compiler. Optional historical platform modules and the parser
+generator are not part of the default build; the parser generator currently
+has pre-existing compilation errors on modern compilers.
 
 
 # Original README

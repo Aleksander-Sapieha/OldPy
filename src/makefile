@@ -36,7 +36,7 @@
 # It may still be wise to begin building the minimal portable Python,
 # to see if it works at all, and select options later.  You don't have
 # to rebuild all objects when you turn on options; all dependencies
-# are concentrated in the file "config.c" which is rebuilt whenever
+# are concentrated in the file "config.cpp" which is rebuilt whenever
 # the Makefile changes.  (Except if you turn on the GNU Readline option
 # you may have to toss out the tokenizer.o object.)
 
@@ -46,7 +46,7 @@
 
 # Uncomment the following line if you are using a System V derivative.
 # This must be used, for instance, on an SGI IRIS.  Don't use it for
-# SunOS.  (This is only needed by posixmodule.c...)
+# SunOS.  (This is only needed by posixmodule.cpp...)
 
 #SYSVDEF=	-DSYSV
 
@@ -86,27 +86,27 @@ DEFPYTHONPATH= .:/usr/local/lib/python:/ufs/guido/lib/python:../lib
 # is missing in most systems I have encountered, so it is turned on
 # in the Makefile.  Turn it off if your system doesn't have sys_errlist.)
 
-# STRERROR_SRC=  strerror.c
+# STRERROR_SRC=  strerror.cpp
 # STRERROR_OBJ=  strerror.o
 
 # If your BSD system does not have a fmod() function in the library,
 # uncomment the following two lines to use one I wrote.
 
-#FMOD_SRC=  fmod.c
+#FMOD_SRC=  fmod.cpp
 #FMOD_OBJ=  fmod.o
 
 # If your BSD system does not have a strtol() function in the library,
 # uncomment the following two lines to use one I wrote.
 
-#STRTOL_SRC=  strtol.c
+#STRTOL_SRC=  strtol.cpp
 #STRTOL_OBJ=  strtol.o
 
 # If your BSD system does not have a getcwd() function in the library,
 # but it does have a getwd() function, uncomment the following two lines
 # to use one I wrote.  (If you don't have getwd() either, turn on the
-# NO_GETWD #define in getcwd.c.)
+# NO_GETWD #define in getcwd.cpp.)
 
-#GETCWD_SRC=  getcwd.c
+#GETCWD_SRC=  getcwd.cpp
 #GETCWD_OBJ=  getcwd.o
 
 # If your signal() function believes signal handlers return int,
@@ -204,7 +204,7 @@ DEFPYTHONPATH= .:/usr/local/lib/python:/ufs/guido/lib/python:../lib
 #STDW_USE=	-DUSE_STDWIN
 #STDW_LIBS=	$(LIBSTDWIN) $(LIBX11)
 #STDW_LIBDEPS=	$(LIBSTDWIN)
-#STDW_SRC=	stdwinmodule.c
+#STDW_SRC=	stdwinmodule.cpp
 #STDW_OBJ=	stdwinmodule.o
 
 
@@ -230,7 +230,7 @@ DEFPYTHONPATH= .:/usr/local/lib/python:/ufs/guido/lib/python:../lib
 #AM_USE =	-DUSE_AMOEBA
 #AM_LIBDEPS=	$(LIBAMUNIX)
 #AM_LIBS=	$(LIBAMUNIX)
-#AM_SRC =	amoebamodule.c sc_interpr.c sc_errors.c
+#AM_SRC =	amoebamodule.cpp sc_interpr.cpp sc_errors.cpp
 #AM_OBJ =	amoebamodule.o sc_interpr.o sc_errors.o
 
 
@@ -266,7 +266,7 @@ DEFPYTHONPATH= .:/usr/local/lib/python:/ufs/guido/lib/python:../lib
 #GL_USE =	-DUSE_GL
 #GL_LIBDEPS=
 #GL_LIBS=	-lgl_s
-#GL_SRC =	glmodule.c cgensupport.c
+#GL_SRC =	glmodule.c cgensupport.cpp
 #GL_OBJ =	glmodule.o cgensupport.o
 
 
@@ -293,7 +293,7 @@ DEFPYTHONPATH= .:/usr/local/lib/python:/ufs/guido/lib/python:../lib
 #PANEL_INCL=	-I$(PANELLIBDIR)/include
 #PANEL_LIBDEPS=	$(LIBPANEL)
 #PANEL_LIBS=	$(LIBPANEL)
-#PANEL_SRC=	panelmodule.c
+#PANEL_SRC=	panelmodule.cpp
 #PANEL_OBJ=	panelmodule.o
 
 
@@ -309,7 +309,7 @@ DEFPYTHONPATH= .:/usr/local/lib/python:/ufs/guido/lib/python:../lib
 # Uncomment the following block to use the Audio option.
 
 #AUDIO_USE=	-DUSE_AUDIO
-#AUDIO_SRC=	audiomodule.c asa.c
+#AUDIO_SRC=	audiomodule.cpp asa.cpp
 #AUDIO_OBJ=	audiomodule.o asa.o
 
 
@@ -330,19 +330,19 @@ STANDARD_OBJ=	acceler.o bltinmodule.o ceval.o classobject.o \
 		sysmodule.o timemodule.o tokenizer.o traceback.o \
 		tupleobject.o typeobject.o
 
-STANDARD_SRC=	acceler.c bltinmodule.c ceval.c classobject.c \
-		compile.c dictobject.c errors.c fgetsintr.c \
-		fileobject.c floatobject.c $(FMOD_SRC) frameobject.c \
-		funcobject.c $(GETCWD_SRC) \
-		graminit.c grammar1.c import.c \
-		intobject.c intrcheck.c listnode.c listobject.c \
-		mathmodule.c methodobject.c modsupport.c \
-		moduleobject.c node.c object.c parser.c \
-		parsetok.c posixmodule.c regexp.c regexpmodule.c \
-		strdup.c $(STRERROR_SRC) \
-		stringobject.c $(STRTOL_SRC) structmember.c \
-		sysmodule.c timemodule.c tokenizer.c traceback.c \
-		tupleobject.c typeobject.c
+STANDARD_SRC=	acceler.cpp bltinmodule.cpp ceval.cpp classobject.cpp \
+		compile.cpp dictobject.cpp errors.cpp fgetsintr.cpp \
+		fileobject.cpp floatobject.cpp $(FMOD_SRC) frameobject.cpp \
+		funcobject.cpp $(GETCWD_SRC) \
+		graminit.cpp grammar1.cpp import.cpp \
+		intobject.cpp intrcheck.cpp listnode.cpp listobject.cpp \
+		mathmodule.cpp methodobject.cpp modsupport.cpp \
+		moduleobject.cpp node.cpp object.cpp parser.cpp \
+		parsetok.cpp posixmodule.cpp regexp.cpp regexpmodule.cpp \
+		strdup.cpp $(STRERROR_SRC) \
+		stringobject.cpp $(STRTOL_SRC) structmember.cpp \
+		sysmodule.cpp timemodule.cpp tokenizer.cpp traceback.cpp \
+		tupleobject.cpp typeobject.cpp
 
 CONFIGDEFS=	$(STDW_USE) $(AM_USE) $(AUDIO_USE) $(GL_USE) $(PANEL_USE) \
 		'-DPYTHONPATH="$(DEFPYTHONPATH)"'
@@ -364,7 +364,7 @@ LIBSOURCES=	$(STANDARD_SRC) $(STDW_SRC) $(AM_SRC) $(AUDIO_SRC) \
 
 OBJECTS=	pythonmain.o config.o
 
-SOURCES=	$(LIBSOURCES) pythonmain.c config.c
+SOURCES=	$(LIBSOURCES) pythonmain.cpp config.cpp
 
 GENOBJECTS=	acceler.o fgetsintr.o grammar1.o \
 		intrcheck.o listnode.o node.o parser.o \
@@ -372,18 +372,21 @@ GENOBJECTS=	acceler.o fgetsintr.o grammar1.o \
 		firstsets.o grammar.o metagrammar.o pgen.o \
 		pgenmain.o printgrammar.o
 
-GENSOURCES=	acceler.c fgetsintr.c grammar1.c \
-		intrcheck.c listnode.c node.c parser.c \
-		parsetok.c strdup.c tokenizer.c bitset.c \
-		firstsets.c grammar.c metagrammar.c pgen.c \
-		pgenmain.c printgrammar.c
+GENSOURCES=	acceler.cpp fgetsintr.cpp grammar1.cpp \
+		intrcheck.cpp listnode.cpp node.cpp parser.cpp \
+		parsetok.cpp strdup.cpp tokenizer.cpp bitset.cpp \
+		firstsets.cpp grammar.cpp metagrammar.cpp pgen.cpp \
+		pgenmain.cpp printgrammar.cpp
 
 
 # Main Targets
 # ============
 
-python:		libpython.a $(OBJECTS) $(LIBDEPS) makefile
-		$(CC) $(CFLAGS) $(OBJECTS) $(LIBS) -o ogpy
+.PHONY: python
+python:		ogpy
+
+ogpy:		libpython.a $(OBJECTS) $(LIBDEPS) makefile
+		$(CXX) $(LDFLAGS) $(OBJECTS) $(LIBS) $(LDLIBS) -o $@
 
 libpython.a:	$(LIBOBJECTS)
 		-rm -f @lib
@@ -392,7 +395,17 @@ libpython.a:	$(LIBOBJECTS)
 		mv @lib libpython.a
 
 python_gen:	$(GENOBJECTS) $(RL_LIBDEPS)
-		$(CC) $(CFLAGS) $(GENOBJECTS) $(RL_LIBS) -o python_gen
+		$(CXX) $(LDFLAGS) $(GENOBJECTS) $(RL_LIBS) $(LDLIBS) -o python_gen
+
+.PHONY: check-node
+check-node:	node_test
+		./node_test
+
+node_test:	node_test.o node.o
+		$(CXX) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+node_test.o:	../tests/node_test.cpp
+		$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 
 # Utility Targets
@@ -427,16 +440,16 @@ depend::
 
 CTAGS=		ctags -t -w
 
-HEADERS=	*.h
+HEADERS=	*.hpp
 
 tags:		$(SOURCES) $(GENSOURCES) $(HEADERS)
 		$(CTAGS) $(SOURCES) $(GENSOURCES) $(HEADERS)
 
 clean::
-		-rm -f *.o core [,#@]*
+		-rm -f *.o *.d node_test core [,#@]*
 
 clobber::	clean
-		-rm -f python python_gen libpython.a tags
+		-rm -f ogpy python python_gen libpython.a tags
 
 
 # Build Special Objects
@@ -444,42 +457,47 @@ clobber::	clean
 
 # You may change $(COMPILE) to reflect the default .c.o rule...
 
-COMPILE=	$(CC) -c $(CFLAGS)
+COMPILE=	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu89 -x c -MMD -MP -c
 
-amoebamodule.o:	amoebamodule.c
-		$(COMPILE) $(AM_INCL) $*.c
+%.o: %.cpp
+		$(COMPILE) $< -o $@
 
-config.o:	config.c makefile
-		$(COMPILE) $(CONFIGDEFS) $(CONFIGINCLS) $*.c
+-include $(wildcard *.d)
 
-fgetsintr.o:	fgetsintr.c
-		$(COMPILE) $(SIGTYPEDEF) $*.c
+amoebamodule.o:	amoebamodule.cpp
+		$(COMPILE) $(AM_INCL) $< -o $@
 
-intrcheck.o:	intrcheck.c
-		$(COMPILE) $(SIGTYPEDEF) $*.c
+config.o:	config.cpp makefile
+		$(COMPILE) $(CONFIGDEFS) $(CONFIGINCLS) $< -o $@
 
-panelmodule.o:	panelmodule.c
-		$(COMPILE) $(PANEL_INCL) $*.c
+fgetsintr.o:	fgetsintr.cpp
+		$(COMPILE) $(SIGTYPEDEF) $< -o $@
 
-posixmodule.o:	posixmodule.c
-		$(COMPILE) $(SYSVDEF) $(NOSYMLINKDEF) $*.c
+intrcheck.o:	intrcheck.cpp
+		$(COMPILE) $(SIGTYPEDEF) $< -o $@
 
-sc_interpr.o:	sc_interpr.c
-		$(COMPILE) $(AM_INCL) $*.c
+panelmodule.o:	panelmodule.cpp
+		$(COMPILE) $(PANEL_INCL) $< -o $@
 
-sc_error.o:	sc_error.c
-		$(COMPILE) $(AM_INCL) $*.c
+posixmodule.o:	posixmodule.cpp
+		$(COMPILE) $(SYSVDEF) $(NOSYMLINKDEF) $< -o $@
 
-stdwinmodule.o:	stdwinmodule.c
-		$(COMPILE) $(STDW_INCL) $*.c
+sc_interpr.o:	sc_interpr.cpp
+		$(COMPILE) $(AM_INCL) $< -o $@
 
-timemodule.o:	timemodule.c
-		$(COMPILE) $(SIGTYPEDEF) $(BSDTIMEDEF) $*.c
+sc_errors.o:	sc_errors.cpp
+		$(COMPILE) $(AM_INCL) $< -o $@
 
-tokenizer.o:	tokenizer.c
-		$(COMPILE) $(RL_USE) $*.c
+stdwinmodule.o:	stdwinmodule.cpp
+		$(COMPILE) $(STDW_INCL) $< -o $@
 
-.PRECIOUS:	python libpython.a glmodule.c graminit.c graminit.h
+timemodule.o:	timemodule.cpp
+		$(COMPILE) $(SIGTYPEDEF) $(BSDTIMEDEF) $< -o $@
+
+tokenizer.o:	tokenizer.cpp
+		$(COMPILE) $(RL_USE) $< -o $@
+
+.PRECIOUS:	python libpython.a glmodule.c graminit.cpp graminit.h
 
 
 # Generated Sources
@@ -503,5 +521,5 @@ glmodule.c:	cstubs cgen
 # distributed Makefile because the files themselves are distributed.
 # Turn them on if you want to hack the grammar.
 
-#graminit.c graminit.h:	Grammar python_gen
+#graminit.cpp graminit.h:	Grammar python_gen
 #		python_gen Grammar
